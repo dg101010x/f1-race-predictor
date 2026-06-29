@@ -1,0 +1,24 @@
+{
+  "name": "f1-race-predictor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F1 race prediction dashboard with head-to-head comparisons and season trajectory forecasts.",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix shared && npm run build --prefix server && npm run build --prefix client",
+    "typecheck": "npm run build"
+  },
+  "keywords": [
+    "f1",
+    "formula-1",
+    "predictor",
+    "ergast",
+    "react",
+    "express"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "typescript": "^6.0.3"
+  }
+}
