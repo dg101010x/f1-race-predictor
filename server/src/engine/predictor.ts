@@ -31,8 +31,7 @@ function parsePosition(value: string | number | undefined) {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-async function getRecentFinishAverage(driverId: string) {
-  const completedRaces = await getCompletedRaceResults()
+function getRecentFinishAverage(driverId: string, completedRaces: Awaited<ReturnType<typeof getCompletedRaceResults>>) {
   const lastFive = completedRaces.slice(-5)
   const positions = lastFive
     .map((race) => race.Results?.find((result: any) => result.Driver.driverId === driverId)?.positionOrder)
@@ -68,11 +67,12 @@ function historicalStatsForDriver(driverId: string, history: Awaited<ReturnType<
 }
 
 export async function predictRace(round: number): Promise<PredictionResult[]> {
-  const [driverStandings, constructorStandings, schedule, qualifying] = await Promise.all([
+  const [driverStandings, constructorStandings, schedule, qualifying, completedRaces] = await Promise.all([
     getDriverStandings(),
     getConstructorStandings(),
     getSchedule(),
     getQualifyingResults(round).catch(() => []),
+    getCompletedRaceResults().catch(() => []),
   ])
 
   const targetRace = schedule.find((race) => race.round === round) as RaceInfo | undefined
@@ -81,7 +81,7 @@ export async function predictRace(round: number): Promise<PredictionResult[]> {
 
   const scored = await Promise.all(
     driverStandings.map(async (driver: DriverStanding) => {
-      const recentAverage = await getRecentFinishAverage(driver.driverId)
+      const recentAverage = getRecentFinishAverage(driver.driverId, completedRaces)
       const historical = historicalStatsForDriver(driver.driverId, history)
       const constructorPosition = constructorPositionForTeam(driver.team, constructorStandings)
       const qualifyingPosition = qualifyingPositionForDriver(driver.driverId, qualifying)

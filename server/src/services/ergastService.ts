@@ -8,7 +8,10 @@ import type {
 } from '../../../shared/types'
 
 const ERGAST_BASE_URL = process.env.ERGAST_BASE_URL ?? 'https://ergast.com/api/f1'
+const ERGAST_FALLBACK_URL = process.env.ERGAST_FALLBACK_URL ?? 'https://api.jolpi.ca/ergast/f1'
 const CACHE_TTL_MS = 10 * 60 * 1000
+const REQUEST_TIMEOUT_MS = 8000
+const PRIMARY_RETRY_AFTER_MS = 5 * 60 * 1000
 
 type CacheEntry<T> = {
   expiresAt: number
@@ -16,6 +19,7 @@ type CacheEntry<T> = {
 }
 
 const cache = new Map<string, CacheEntry<unknown>>()
+let primaryDisabledUntil = 0
 
 export const TEAM_COLORS: Record<string, string> = {
   'red bull': '#3671C6',
@@ -65,10 +69,25 @@ async function fetchJson<T>(path: string): Promise<T> {
   }
 
   const separator = path.includes('?') ? '&' : '?'
-  const url = `${ERGAST_BASE_URL}${path}${separator}limit=2000`
-  const response = await axios.get<T>(url)
-  cache.set(key, { expiresAt: now + CACHE_TTL_MS, value: response.data })
-  return response.data
+  const requestPath = `${path}${separator}limit=2000`
+  const baseUrls = Date.now() < primaryDisabledUntil ? [ERGAST_FALLBACK_URL] : [ERGAST_BASE_URL, ERGAST_FALLBACK_URL]
+  let lastError: unknown
+
+  for (const baseUrl of baseUrls) {
+    const url = `${baseUrl}${requestPath}`
+    try {
+      const response = await axios.get<T>(url, { timeout: REQUEST_TIMEOUT_MS })
+      cache.set(key, { expiresAt: now + CACHE_TTL_MS, value: response.data })
+      return response.data
+    } catch (error) {
+      if (baseUrl === ERGAST_BASE_URL) {
+        primaryDisabledUntil = Date.now() + PRIMARY_RETRY_AFTER_MS
+      }
+      lastError = error
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Unable to fetch Formula 1 data')
 }
 
 function racesFrom(data: any): any[] {
@@ -205,19 +224,17 @@ export async function getCircuitRoundForSeason(season: number, circuitId: string
 }
 
 export async function getCircuitRaceHistory(circuitId: string, seasons = [2021, 2022, 2023, 2024, 2025]) {
-  const entries = []
-
-  for (const season of seasons) {
+  const entries = await Promise.all(seasons.map(async (season) => {
     const round = await getCircuitRoundForSeason(season, circuitId)
-    if (!round) continue
+    if (!round) return undefined
 
     const [results, qualifying] = await Promise.all([
       getRaceResults(round, String(season)).catch(() => []),
       getQualifyingResults(round, String(season)).catch(() => []),
     ])
 
-    entries.push({ season, round, results, qualifying })
-  }
+    return { season, round, results, qualifying }
+  }))
 
-  return entries
+  return entries.filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
 }
