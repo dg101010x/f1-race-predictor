@@ -83,8 +83,4 @@ npm run build
 
 ## Screenshots
 
-Add screenshots here after running the app locally:
-
-- Race Predictor leaderboard
-- Head-to-Head comparison
-- Season Trajectory chart and standings table
+Check files for some screenshots!
