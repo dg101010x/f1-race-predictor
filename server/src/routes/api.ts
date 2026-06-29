@@ -2,6 +2,8 @@ import { Router } from 'express'
 import { compareDrivers } from '../engine/h2hEngine'
 import { getRacePredictionContext, predictRace } from '../engine/predictor'
 import { projectSeasonTrajectory } from '../engine/trajectoryEngine'
+import { getDriverProfile } from '../services/driverProfileService'
+import { getLiveSession, getLiveState, getTrackPath } from '../services/openf1Service'
 import {
   getCircuits,
   getConstructorStandings,
@@ -121,6 +123,19 @@ apiRouter.get('/drivers', async (_request, response, next) => {
   }
 })
 
+apiRouter.get('/drivers/:driverId/profile', async (request, response, next) => {
+  try {
+    const driverId = String(request.params.driverId ?? '').trim()
+    if (!driverId) {
+      response.status(400).json({ error: 'driverId is required' })
+      return
+    }
+    response.json(await getDriverProfile(driverId))
+  } catch (error) {
+    next(error)
+  }
+})
+
 apiRouter.get('/constructors', async (_request, response, next) => {
   try {
     response.json(await getCurrentConstructors())
@@ -132,6 +147,32 @@ apiRouter.get('/constructors', async (_request, response, next) => {
 apiRouter.get('/circuits', async (_request, response, next) => {
   try {
     response.json(await getCircuits())
+  } catch (error) {
+    next(error)
+  }
+})
+
+apiRouter.get('/live/session', async (_request, response, next) => {
+  try {
+    response.json(await getLiveSession())
+  } catch (error) {
+    next(error)
+  }
+})
+
+apiRouter.get('/live/track', async (_request, response, next) => {
+  try {
+    response.json(await getTrackPath())
+  } catch (error) {
+    next(error)
+  }
+})
+
+apiRouter.get('/live/state', async (request, response, next) => {
+  try {
+    const rawOffset = request.query.offset
+    const offset = rawOffset != null && rawOffset !== '' ? Number(rawOffset) : undefined
+    response.json(await getLiveState(Number.isFinite(offset) ? offset : undefined))
   } catch (error) {
     next(error)
   }

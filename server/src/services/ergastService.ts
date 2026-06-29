@@ -36,6 +36,8 @@ export const TEAM_COLORS: Record<string, string> = {
   sauber: '#52E252',
   'kick sauber': '#52E252',
   haas: '#B6BABD',
+  audi: '#00B295',
+  cadillac: '#C9A24B',
 }
 
 const FALLBACK_TEAM_COLOR = '#AAAAAA'
@@ -49,9 +51,11 @@ function normalizeConstructorName(name: string) {
   if (lower.includes('aston martin')) return 'Aston Martin'
   if (lower.includes('alpine')) return 'Alpine'
   if (lower.includes('williams')) return 'Williams'
-  if (lower.includes('racing bulls') || lower === 'rb') return 'RB'
+  if (lower.includes('racing bulls') || lower === 'rb' || lower.startsWith('rb ')) return 'RB'
   if (lower.includes('sauber')) return 'Kick Sauber'
   if (lower.includes('haas')) return 'Haas'
+  if (lower.includes('audi')) return 'Audi'
+  if (lower.includes('cadillac')) return 'Cadillac'
   return name
 }
 
@@ -216,6 +220,11 @@ export async function getPitStops(round: number, season = 'current') {
 export async function getCompletedRaceResults(season = 'current') {
   const data = await fetchJson<any>(`/${season}/results.json`)
   return racesFrom(data)
+}
+
+export async function getDriverInfo(driverId: string) {
+  const data = await fetchJson<any>(`/drivers/${driverId}.json`)
+  return data?.MRData?.DriverTable?.Drivers?.[0] ?? null
 }
 
 export async function getCircuitRoundForSeason(season: number, circuitId: string) {

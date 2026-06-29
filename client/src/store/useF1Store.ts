@@ -6,11 +6,14 @@ type F1State = {
   h2hDriverB?: string
   selectedCircuit?: string
   sidebarOpen: boolean
+  profileDriverId?: string
   setSelectedRound: (round: number) => void
   setH2HDriverA: (driverId: string) => void
   setH2HDriverB: (driverId: string) => void
   setSelectedCircuit: (circuitId: string) => void
   setSidebarOpen: (open: boolean) => void
+  openProfile: (driverId: string) => void
+  closeProfile: () => void
 }
 
 export const useF1Store = create<F1State>((set) => ({
@@ -20,4 +23,6 @@ export const useF1Store = create<F1State>((set) => ({
   setH2HDriverB: (driverId) => set({ h2hDriverB: driverId }),
   setSelectedCircuit: (circuitId) => set({ selectedCircuit: circuitId }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
+  openProfile: (driverId) => set({ profileDriverId: driverId }),
+  closeProfile: () => set({ profileDriverId: undefined }),
 }))

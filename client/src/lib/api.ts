@@ -3,10 +3,14 @@ import type {
   CircuitInfo,
   ConstructorStanding,
   DriverProfile,
+  DriverProfileDetail,
   DriverStanding,
   H2HResult,
+  LiveSessionInfo,
+  LiveState,
   PredictionResult,
   RaceInfo,
+  TrackPath,
   TrajectoryResult,
 } from '../../../shared/types'
 
@@ -55,4 +59,20 @@ export async function fetchH2H(driverA: string, driverB: string, circuit: string
 
 export async function fetchTrajectory(racesAhead: number) {
   return (await api.get<TrajectoryResult>('/trajectory', { params: { racesAhead } })).data
+}
+
+export async function fetchDriverProfile(driverId: string) {
+  return (await api.get<DriverProfileDetail>(`/drivers/${driverId}/profile`)).data
+}
+
+export async function fetchLiveSession() {
+  return (await api.get<LiveSessionInfo | null>('/live/session')).data
+}
+
+export async function fetchTrackPath() {
+  return (await api.get<TrackPath>('/live/track')).data
+}
+
+export async function fetchLiveState(offset?: number) {
+  return (await api.get<LiveState>('/live/state', { params: offset != null ? { offset } : undefined })).data
 }

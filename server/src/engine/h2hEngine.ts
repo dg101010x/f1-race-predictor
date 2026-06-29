@@ -46,7 +46,7 @@ async function recentFormScore(driverId: string) {
   const races = await getCompletedRaceResults()
   const positions = races
     .slice(-5)
-    .map((race) => race.Results?.find((result: any) => result.Driver.driverId === driverId)?.positionOrder)
+    .map((race) => race.Results?.find((result: any) => result.Driver.driverId === driverId)?.position)
     .map(parsePosition)
     .filter((position): position is number => Boolean(position))
 
@@ -70,7 +70,7 @@ function driverCircuitStats(driverId: string, history: Awaited<ReturnType<typeof
   for (const entry of history) {
     const result = entry.results.find((item: any) => item.Driver.driverId === driverId)
     const qualifying = entry.qualifying.find((item: any) => item.Driver.driverId === driverId)
-    const finish = parsePosition(result?.positionOrder)
+    const finish = parsePosition(result?.position)
     const start = parsePosition(result?.grid) ?? parsePosition(qualifying?.position)
     const qualifyingPosition = parsePosition(qualifying?.position)
     const status = String(result?.status ?? '').toLowerCase()

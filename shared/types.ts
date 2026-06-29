@@ -71,7 +71,11 @@ export interface PredictionResult {
   score: number
   confidence: number
   circuitWins: number
-  avgFinishHere: number
+  circuitPodiums: number
+  circuitStarts: number
+  avgFinishHere: number | null
+  basis: string
+  crossValidated: boolean
 }
 
 export interface H2HMetric {
@@ -127,4 +131,90 @@ export interface TrajectoryResult {
     afterRound: number
     newLeader: string
   }[]
+}
+
+export interface DriverSeasonStats {
+  starts: number
+  wins: number
+  podiums: number
+  pointsFinishes: number
+  bestFinish: number | null
+  averageFinish: number | null
+  dnfs: number
+}
+
+export interface DriverFormRace {
+  round: number
+  raceName: string
+  position: number | null
+  status: string
+  points: number
+}
+
+export interface LiveSessionInfo {
+  sessionKey: number
+  name: string
+  type: string
+  circuit: string
+  country: string
+  year: number
+  dateStart: string
+  dateEnd: string
+  durationSec: number
+}
+
+export interface LiveBounds {
+  minX: number
+  maxX: number
+  minY: number
+  maxY: number
+}
+
+export interface LiveCar {
+  driverNumber: number
+  acronym: string
+  team: string
+  teamColor: string
+  x: number
+  y: number
+}
+
+export type LiveMode = 'live' | 'replay' | 'none'
+
+export interface LiveState {
+  session: LiveSessionInfo | null
+  mode: LiveMode
+  cars: LiveCar[]
+  bounds: LiveBounds | null
+  offset: number
+}
+
+export interface TrackPath {
+  points: { x: number; y: number }[]
+  bounds: LiveBounds | null
+}
+
+export interface DriverProfileDetail {
+  driverId: string
+  code: string
+  fullName: string
+  givenName: string
+  familyName: string
+  nationality: string
+  flag: string
+  permanentNumber: string | null
+  dateOfBirth: string | null
+  age: number | null
+  wikiUrl: string | null
+  team: string
+  teamColor: string
+  championshipPosition: number | null
+  points: number
+  wins: number
+  stats: DriverSeasonStats
+  recentForm: DriverFormRace[]
+  nickname: string | null
+  bio: string
+  funFact: string
+  funFactSource: string | null
 }
