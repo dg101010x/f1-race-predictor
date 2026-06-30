@@ -1,6 +1,8 @@
-# F1 Race Predictor
+# F1 Grid Forecast
 
-F1 Race Predictor is a React + Express application that turns multi-season Formula 1 data into race predictions, circuit-specific driver comparisons, and rolling championship projections.
+I'm tired of losing bets with my friends on F1 races. So, I'm using everything in my toolkit to make sure that never happens again.
+
+Here's the F1 Grid Forecast!
 
 ## Core USPs
 
