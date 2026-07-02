@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "build": "npm run build --prefix shared && npm run build --prefix server && npm run build --prefix client",
+    "start": "npm run start --prefix server",
     "typecheck": "npm run build"
   },
   "keywords": [
